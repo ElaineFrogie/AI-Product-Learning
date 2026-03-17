@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI产品经理成长记录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1rem;
+        }
+
+        .stats {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-item {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .day-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .day-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .day-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .day-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .day-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .day-date {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .day-total {
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .completed-checkbox {
+            width: 26px;
+            height: 26px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .day-content {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            display: none;
+        }
+
+        .day-content.expanded {
+            display: block;
+        }
+
+        .day-card.completed {
+            opacity: 0.7;
+        }
+
+        .day-card.completed .day-date {
+            text-decoration: line-through;
+        }
+
+        .day-card.completed .day-number {
+            background: #4CAF50;
+        }
+
+        .content-item {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .content-item strong {
+            color: #667eea;
+        }
+
+        .notes-area {
+            width: 100%;
+            min-height: 80px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            resize: vertical;
+        }
+
+        .notes-area:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .expand-icon {
+            transition: transform 0.3s;
+            color: #999;
+            font-size: 1.2rem;
+        }
+
+        .expand-icon.expanded {
+            transform: rotate(180deg);
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        .add-day-btn {
+            background: white;
+            color: #667eea;
+            border: 2px dashed #667eea;
+            border-radius: 12px;
+            padding: 15px;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+
+        .add-day-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 AI产品经理成长之路</h1>
+            <p class="subtitle">每天1小时，成为资深AI产品专家</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="total-days">0</div>
+                <div class="stat-label">总学习天数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="completed-days">0</div>
+                <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="current-streak">0</div>
+                <div class="stat-label">当前连续天数</div>
+            </div>
+        </div>
+
+        <button class="add-day-btn" onclick="addNewDay()">+ 添加今日学习</button>
+
+        <div id="days-container"></div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'aiProductLearningData';
+
+        // 获取今天的日期字符串
+        function getTodayString() {
+            const now = new Date();
+            return now.toISOString().split('T')[0];
+        }
+
+        // 格式化日期显示
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const options = { month: 'short', day: 'numeric', weekday: 'short' };
+            return date.toLocaleDateString('zh-CN', options);
+        }
+
+        // 初始化数据
+        function initData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                return JSON.parse(saved);
+            }
+            // 初始数据 - 已有两天学习内容
+            const days = [
+                {
+                    id: 1,
+                    date: '2025-03-16',
+                    completed: true,
+                    expanded: false,
+                    content: {
+                        topic: 'AI产品经理入门与能力模型',
+                        resources: '- 《AI产品经理实战》章节1\n- 行业报告：2025大模型产品发展趋势',
+                        notes: '核心结论：AI产品与传统产品最大区别在于底层概率性思维，需要重新思考需求定义和交互设计。能力模型：理解模型能力+Prompt设计+评估迭代三位一体。'
+                    }
+                },
+                {
+                    id: 2,
+                    date: '2025-03-17',
+                    completed: false,
+                    expanded: true,
+                    content: {
+                        topic: '大模型产品的Prompt工程设计',
+                        resources: '- OpenAI Prompt Engineering Guide\n- 吴恩达《ChatGPT Prompt Engineering for Developers》\n- GitHub: awesome-chatgpt-prompts',
+                        notes: '今天学习要点：\n1. 基础原则：清晰指令、提供上下文、分步思考\n2. Few-shot提示在产品中的应用场景\n3. 思维链(Chain-of-Thought)对复杂推理的提升\n4. 产品中如何将Prompt工程封装给用户使用'
+                    }
+                }
+            ];
+            return { days };
+        }
+
+        // 保存数据
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            updateStats(data);
+        }
+
+        // 更新统计
+        function updateStats(data) {
+            const total = data.days.length;
+            const completed = data.days.filter(d => d.completed).length;
+            let streak = 0;
+
+            // 计算当前连续天数（从最近往前算）
+            for (let i = data.days.length - 1; i >= 0; i--) {
+                if (data.days[i].completed) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+
+            document.getElementById('total-days').textContent = total;
+            document.getElementById('completed-days').textContent = completed;
+            document.getElementById('current-streak').textContent = streak;
+        }
+
+        // 创建一天的卡片 HTML
+        function createDayCard(day, index) {
+            const isCompleted = day.completed;
+            const isExpanded = day.expanded;
+            return `
+                <div class="day-card ${isCompleted ? 'completed' : ''}" data-index="${index}">
+                    <div class="day-header" onclick="toggleExpand(${index})">
+                        <div class="day-info">
+                            <div class="day-number">${day.id}</div>
+                            <div>
+                                <div class="day-date">Day ${day.id} · ${formatDate(day.date)}</div>
+                                <div class="day-total">第 ${day.id} 天 / 共 ${index + 1} 天</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" class="completed-checkbox" ${isCompleted ? 'checked' : ''} 
+                                   onchange="toggleCompleted(${index}, event)" onclick="event.stopPropagation()">
+                            <span class="expand-icon ${isExpanded ? 'expanded' : ''}">▼</span>
+                        </div>
+                    </div>
+                    <div class="day-content ${isExpanded ? 'expanded' : ''}">
+                        <div class="content-item">
+                            <strong>今日主题：</strong>
+                            <input type="text" class="notes-area" style="min-height: auto; padding: 8px;" 
+                                   placeholder="输入今天学习的主题..." 
+                                   value="${day.content?.topic || ''}" 
+                                   oninput="updateContent(${index}, 'topic', this.value)">
+                        </div>
+                        <div class="content-item">
+                            <strong>学习资源：</strong>
+                            <textarea class="notes-area" 
+                                      placeholder="链接、文章、视频等学习资源..." 
+                                      oninput="updateContent(${index}, 'resources', this.value)">${day.content?.resources || ''}</textarea>
+                        </div>
+                        <div class="content-item">
+                            <strong>学习笔记：</strong>
+                            <textarea class="notes-area" 
+                                      placeholder="记下你的收获和思考..." 
+                                      oninput="updateContent(${index}, 'notes', this.value)">${day.content?.notes || ''}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 渲染所有天数
+        function renderDays(data) {
+            const container = document.getElementById('days-container');
+            container.innerHTML = data.days.map((day, index) => createDayCard(day, index)).join('');
+        }
+
+        // 折叠/展开
+        function toggleExpand(index) {
+            const data = initData();
+            data.days[index].expanded = !data.days[index].expanded;
+            saveData(data);
+            renderDays(data);
+        }
+
+        // 切换完成状态
+        function toggleCompleted(index, event) {
+            const data = initData();
+            data.days[index].completed = event.target.checked;
+            saveData(data);
+            renderDays(data);
+        }
+
+        // 更新内容
+        function updateContent(index, field, value) {
+            const data = initData();
+            if (!data.days[index].content) {
+                data.days[index].content = {};
+            }
+            data.days[index].content[field] = value;
+            saveData(data);
+        }
+
+        // 添加新的一天
+        function addNewDay() {
+            const data = initData();
+            const newId = data.days.length + 1;
+            const newDay = {
+                id: newId,
+                date: getTodayString(),
+                completed: false,
+                expanded: true,
+                content: {
+                    topic: '',
+                    resources: '',
+                    notes: ''
+                }
+            };
+            data.days.push(newDay);
+            saveData(data);
+            renderDays(data);
+            // 滚动到底部
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        // 初始化页面
+        function init() {
+            const data = initData();
+            renderDays(data);
+            updateStats(data);
+        }
+
+        // 启动！
+        init();
+    </script>
+</body>
+</html>
